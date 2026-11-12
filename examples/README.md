@@ -7,17 +7,30 @@ All Protos source files use the canonical `.protos` extension. Examples are non-
 [`ROSETTA_CODE.md`](ROSETTA_CODE.md) maps exact external Rosetta Code tasks to their canonical sources in this tree, tracks their correctness status, and records any possible future Rosetta Code publication.
 
 Print-dependent cookbook programs are maintained as executable standalone-CLI sources. The CLI regression suite discovers every `.protos` file in this tree containing `print(` and executes it unchanged, including concurrent examples whose `Future.value()` suspension must run inside the Process RootActor task.
+The examples `modules/public-module-pricing/` and `modules/package-invoice/`
+are package projects, not standalone `.protos` files. Their `module.protos`
+entries use `protos run Main` and are verified separately; do not treat their
+`module.protos` paths as standalone CLI entries.
 
 `closures/non-local-return.protos` compares contextual `return value` with
 `^value` when returning early from an enclosing function inside an Array
 callback, records the number of visited elements, and shows `(return)(x)` for
 an ordinary function binding named `return`. It teaches that control-flow
-requirement; ordinary index searches may use `std:collections/Array.findIndex`
+requirement; ordinary index searches may use `std:collections/array.findIndex`
 instead.
 
 | Task | Example |
 | --- | --- |
+| Sample wall time and construct an Instant (`--allow-clock`) | `clock/current-time.protos` |
+| Hash and verify a password with explicit Argon2id entropy | `crypto/password-argon2id.protos` (requires `--allow-entropy`) |
 | Print a value | `hello-world.protos` |
+| Query the SQLite version with public `std:ffi` (`--foreign-provider-path`, see `ffi/README.md` and the [public guide](../../docs/guide/library/ffi.md)) | `ffi/sqlite-version-public.protos` |
+| Check whether a SQL statement is complete with public `std:ffi` (`--foreign-provider-path`) | `ffi/sqlite-complete-public.protos` |
+| Run a parameterized numeric SQLite query with public `std:ffi` (`--foreign-provider-path`) | `ffi/sqlite-numeric-query-public.protos` |
+| Query and filter numeric SQLite records with prepared parameters (`std:sqlite`, `--foreign-provider-path`, see the [SQLite guide](../../docs/guide/library/sqlite.md)) | `ffi/sqlite-prepared-numeric.protos` |
+| Read independent SQLite TEXT/BLOB results safely (`std:sqlite`, `--foreign-provider-path`) | `ffi/sqlite-copied-values.protos` |
+| Check the I144 backend's ability to call C: the SQLite version (`--foreign-provider-path`, low-level provider example) | `ffi/sqlite-version.protos` |
+| Query SQLite through the low-level I144 backend example (`--foreign-provider-path`) | `ffi/sqlite-memory-query.protos` |
 | Print the exact Rosetta Code Hello world/Text message | `basics/rosetta-hello-world-text.protos` |
 | Create and modify slots | `basics/slots.protos` |
 | Create an object | `objects/object-literal.protos` |
@@ -46,7 +59,7 @@ instead.
 | Delegate optional behavior to a helper object | `objects/rosetta-delegates.protos` |
 | Work with exact Fractions, Float mixing, Complex numbers and square roots | `numbers/exact-and-complex.protos` |
 | Set, clear, test and toggle Integer flags with an explicit 32-bit mask | `numbers/bit-flags-and-masks.protos` |
-| Apply and verify a linear transformation with Vectors and Matrices (`std:math/LinearAlgebra`) | `numbers/vector-matrix.protos` |
+| Apply and verify a linear transformation with Vectors and Matrices (`std:math/linear_algebra`) | `numbers/vector-matrix.protos` |
 | Show portable runtime metadata (`std:runtime`) | `runtime-introspection/info.protos` |
 | Inspect the runtime (`std:inspect`, requires `--inspect`) | `runtime-introspection/inspect.protos` |
 | Summarize incident severities and distinct responsible teams with Array operations | `collections/array-incident-summary.protos` |
@@ -61,16 +74,39 @@ instead.
 | Observe same-sender FIFO with send then request | `concurrency/actor-send-fifo.protos` |
 | Route a request through an ActorGroup | `concurrency/actor-group-request.protos` |
 | Serve messages from the RootActor through a single-member GroupRef (RootActor service entry) | `actors/root-message-service.protos` |
+| Generate secure 16/32-byte secrets without printing secret material (`--allow-entropy`) | `entropy/secure-bytes.protos` |
+| Demonstrate complete HMAC-SHA256 authentication of explicit Bytes with a public RFC 4231 test key | `crypto/hmac-sha256.protos` |
+| Broker secure Bytes through a RootActor service and ActorRef (`--allow-entropy --service=service`) | `entropy/actor-broker.protos` |
 | Execute work in an isolated parallel domain | `concurrency/parallel-execution.protos` |
 | Encode, mutate, and decode bytes | `io/encoding-and-bytes.protos` |
-| Answer one HTTP request and observe a rejected request (`std:http/Server`) | `io/http-minimal-response.protos` |
-| Perform an HTTP GET over an application-opened TCP connection (`std:http/Client`, requires `network`) | `io/http-get.protos` |
-| Host HTTP on loopback with explicit bounds and drain it (`std:http/Host`, requires `network`) | `io/http-loopback-hosting.protos` with `io/http-echo-handler.protos` |
-| Host HTTP Workers that call a RootActor service (`std:http/Host`, RootActor service entry, requires `network`) | `http/root-service-host.protos` with `http/root-service-handler.protos` as `app:root-service-handler` |
-| Dispatch requests by method and path with captured parameters (`std:http/Router`) | `io/http-router.protos` |
-| Make one HTTPS request to a URL (`std:http/UrlClient`, requires `network` and `resolver`, manual) | `io/http-url-client.protos` |
-| Resolve a hostname and connect to a chosen address (`std:network/Resolvers`, requires `network` and `resolver`, manual) | `io/hostname-resolution.protos` |
-| Authenticate TLS over a TCP connection and send one HTTP request (`std:tls/Client`, requires `network` and `resolver`, manual) | `io/tls-client-over-tcp.protos` |
+| Answer one HTTP request and observe a rejected request (`std:http/server`) | `io/http-minimal-response.protos` |
+| Perform an HTTP GET over an application-opened TCP connection (`std:http/client`, requires `network`) | `io/http-get.protos` |
+| Host HTTP on loopback with explicit bounds and drain it (`std:http/host`, requires `network`) | `io/http-loopback-hosting.protos` with `io/http-echo-handler.protos` |
+| Host HTTP Workers that call a RootActor service (`std:http/host`, RootActor service entry, requires `network`) | `http/root-service-host.protos` with `http/root-service-handler.protos` as `app:root-service-handler` |
+| Verify a compact JWT and reject a tampered token without HTTP/network authority | `http/jwt-token-verification.protos` |
+| Dispatch requests by method and path with captured parameters (`std:http/router`) | `io/http-router.protos` |
+| Make one HTTPS request to a URL (`std:http/url_client`, requires `network` and `resolver`, manual) | `io/http-url-client.protos` |
+| Resolve a hostname and connect to a chosen address (`std:network/resolvers`, requires `network` and `resolver`, manual) | `io/hostname-resolution.protos` |
+| Authenticate TLS over a TCP connection and send one HTTP request (`std:tls/client`, requires `network` and `resolver`, manual) | `io/tls-client-over-tcp.protos` |
+| Write, append to and list application data under an explicit directory grant (requires `--allow-filesystem`) | `filesystem/cli-confined-data.protos` |
+| Import an entire neighboring SOURCE context | `modules/direct-file-import/main.protos` |
+| Publish a pricing MODULE with an encapsulated discount helper | `modules/public-module-pricing/` (`protos run Main`) |
+| Compose a real invoice across root and dependency MODULE exports | `modules/package-invoice/` (`protos run Main`) |
+
+The [`direct-file-import`](modules/direct-file-import/main.protos) example uses
+`bin/protos protos/examples/modules/direct-file-import/main.protos` from the
+product root. Its imported helper is a SOURCE: every top-level binding is
+visible. By contrast, the [pricing package](modules/public-module-pricing/package.toml)
+exports a distinct public MODULE object, and the
+[invoice workspace](modules/package-invoice/package.toml) uses a declared
+`dep:rates/Rates` module export. Both package projects ship matching
+`protos.lock` files. From each respective project directory invoke
+`<absolute-path-to-repo>/bin/protos package manifest`, then
+`<absolute-path-to-repo>/bin/protos run Main`. The runnable negative entries
+`CheckPrivate`, `CheckDepPrivate`, `CheckDepSource`, and `CheckMissingInitializer`
+are documented in the invoice package's [project README](modules/package-invoice/README.md).
+The public CLI cannot regenerate those lockfiles or install packages.
+
 
 Run the metadata example normally from the product repository root:
 `bin/protos protos/examples/runtime-introspection/info.protos`. The
@@ -92,17 +128,52 @@ with the
 [`04-control-flow/04-contextual-for.protos`](../tutorials/04-control-flow/04-contextual-for.protos)
 tutorial.
 
-The standalone CLI grants no `network`. The two `io/` examples marked "requires
-`network`" therefore contain no `print(...)` call and are not run by the CLI
-regression suite; they end with a Boolean verdict and are executed by
-`ProtosHttpLearningMaterialIntegrationTest` in a Java Polyglot embedding with
-socket access, which also installs `http-echo-handler.protos` as `app:echo`.
-The two "RootActor service entry" examples are started through the explicit
-`ProtosRootActorServiceSession` Java entry with their `service` bootstrap
-binding; `protos <file>` would only evaluate their top level. The HTTP one also
-supplies `root-service-handler.protos` through that session's application
-module catalog.
+The standalone CLI does not grant `network` by default; D247-C adds an
+explicit `--allow-network` opt-in for TCP. The existing `io/` examples marked
+"requires `network`" have no `print(...)` call and are not run by the ordinary
+print-example sweep; they are also exercised by
+`ProtosHttpLearningMaterialIntegrationTest` with a Java Polyglot socket grant.
+The RootActor message service in `actors/root-message-service.protos` can now
+be launched as `protos --service=service protos/examples/actors/root-message-service.protos`.
+The HTTP `root-service-host.protos` example still uses the separate Java host
+application catalog to provide `app:root-service-handler`. Ordinary file entry
+without `--service` still only evaluates its top level.
 See the [HTTP guide](../../docs/guide/library/http.md).
+
+The five `ffi/` examples are not runnable with a plain `bin/protos <file>`:
+they require the separately built FFM provider JAR (I144), passed with
+`--foreign-provider-path`, Linux x86-64, JDK 25 and a shared SQLite library.
+They signal success with exit status 0 and no output, contain no `print`
+call, and are run by `dist/test_external_foreign_providers.py`. The public
+examples use LIB028 `std:ffi`; the two original examples remain low-level I144
+backend material. See [`ffi/README.md`](ffi/README.md) and the
+[public `std:ffi` guide](../../docs/guide/library/ffi.md).
+
+D243-C / I157 adds two explicit secure-entropy examples. Direct entry:
+`bin/protos --allow-entropy protos/examples/entropy/secure-bytes.protos`
+returns the ordinary Array of requested lengths without exposing secret bytes.
+To run the RootActor broker, use
+`bin/protos --allow-entropy --service=service protos/examples/entropy/actor-broker.protos`.
+The latter prints only `entropy-broker ok` from a client Actor that receives a
+`GroupRef`, not the grant. An imported module or an HTTP Worker never obtains
+`entropy` by importing code, by possessing `process`, or by having `network`.
+`std:http/Host.owningWithFactory` Worker initialization must carry only a broker
+communication reference; the generated Bytes are returned by ordinary Actor
+request/reply value transfer. See the
+[authority guide](../../docs/guide/11-process-io-filesystems-and-authority.md#secure-entropy-is-an-explicit-rootactor-capability-d243-c).
+The standalone CLI does not grant `filesystem` by default either. D248-B adds
+one explicit `--allow-filesystem=<directory>` opt-in: the directory must
+already exist, access is recursive but confined to it, and the binding is
+otherwise absent. `filesystem/cli-confined-data.protos` needs that grant over
+a directory that already contains a `notes` subdirectory:
+
+```sh
+mkdir -p ./app-data/notes
+bin/protos --allow-filesystem=./app-data protos/examples/filesystem/cli-confined-data.protos
+```
+
+It writes through `std:io/process_streams` rather than `print(...)`, so the
+ungranted print-example sweep does not run it.
 
 Execution modes at a glance:
 
@@ -120,3 +191,10 @@ same facilities lives in controlled-fixture Java integration tests:
 `ProtosHttpUrlClientIntegrationTest`. See the
 [networking guide](../../docs/guide/library/networking.md) and the
 [TLS client guide](../../docs/guide/library/tls.md).
+
+### Explicit current wall time
+
+`bin/protos --allow-clock protos/examples/clock/current-time.protos` samples an
+exact Integer and constructs a normal Instant. The example is opt-in: it has
+no `print(...)` and is not automatically executed by the normal ungranted
+print-example sweep. It provides wall time, not monotonic timing or HTTP deadlines.

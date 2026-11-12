@@ -12,9 +12,11 @@
 // A RootActor message service (D225-B1, ACTORS.md §32).
 //
 // Start it through the explicit RootActor service entry with the bootstrap
-// binding "service", for example from Java:
+// binding "service", for example:
 //
-//     ProtosRootActorServiceSession.open(coreRoot, path, "service", ...)
+//     protos --service=service protos/examples/actors/root-message-service.protos
+//
+// A Java embedder may instead use ProtosRootActorServiceSession.open(...).
 //
 // Ordinary `protos <file>` evaluation is a direct entry: it runs the top level
 // below and never invokes `service`.
@@ -22,7 +24,7 @@
 // The module body is capability-free on purpose: the visitor Actor loads this
 // same module in its own Actor, where `process` does not exist.
 
-ProcessStreams: import("std:io/ProcessStreams")
+ProcessStreams: import("std:io/process_streams")
 
 // RootActor-local mutable state; other Actors reach it only through messages.
 visits: 0

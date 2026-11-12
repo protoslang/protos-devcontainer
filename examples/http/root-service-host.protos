@@ -25,8 +25,8 @@
 // by its exact `app:` identity, never by a `./` path. `network` exists only in
 // this RootActor's initial module.
 
-Host: import("std:http/Host").Host
-IpAddress: import("std:network/IpAddresses").IpAddress
+Host: import("std:http/host").Host
+IpAddress: import("std:network/ip_addresses").IpAddress
 
 loopback: IpAddress(4, 2130706433)    // 127.0.0.1
 
@@ -43,22 +43,24 @@ service: () => {
 
     behavior: {
         start: (group) => {
-            listenRequest: {
-                ipVersion: 4
-                address: loopback
+            listener: network.listenTcp(
+                ipVersion: 4,
+                address: loopback,
                 port: 8080
-            }
-            listener: network.listenTcp(listenRequest).value()
-            options: {
-                workers: 2
-                maxConnections: 8
-            }
+            ).value()
             // The initialization crosses the Actor boundary by value: a
             // communication-only GroupRef, never `network` or this behavior.
             dependencies: {
                 service: group
             }
-            host = Host.owningWithFactory(listener, "app:root-service-handler", "makeHandler", dependencies, options)
+            host = Host.owningWithFactory(
+                listener,
+                "app:root-service-handler",
+                "makeHandler",
+                dependencies,
+                workers: 2,
+                maxConnections: 8
+            )
             host.ready().value()
             null
         }

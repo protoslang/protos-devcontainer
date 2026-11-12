@@ -24,9 +24,9 @@
 // ProtosTlsClientIntegrationTest and ProtosResolverAuthorityTest.
 // For a one-call version of this composition, see http-url-client.protos.
 
-IpEndpoint: import("std:network/IpEndpoints").IpEndpoint
-TLS: import("std:tls/Client")
-HttpClient: import("std:http/Client").Client
+IpEndpoint: import("std:network/ip_endpoints").IpEndpoint
+TLS: import("std:tls/client")
+HttpClient: import("std:http/client").Client
 
 // The original hostname is the TLS reference identity (and SNI) and the HTTP
 // Host value, even after we connect to a numeric address.
@@ -72,7 +72,7 @@ connection: network.connectTcp(IpEndpoint(addresses[0], 443)).value()
 received: (() => {
     // 3. Authenticate with explicitly selected trust. The borrowing handshake
     // never closes `connection`; we close it in the outer ensure.
-    secure: TLS.Client.handshake(connection, originalHostname, TLS.Trust.javaCacerts(), {}).value()
+    secure: TLS.Client.handshake(connection, originalHostname, TLS.Trust.javaCacerts()).value()
     (() => {
         // 4. One HTTP/1.1 exchange over the secure duplex, borrowed as well.
         HttpClient.exchangeOne(secure, request, onResponse, null).value()
