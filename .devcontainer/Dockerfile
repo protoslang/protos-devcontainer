@@ -35,6 +35,8 @@ RUN PROTOS_VERSION="$(jq -r '.protos.version' /tmp/versions.json)" \
     && printf '#!/bin/sh\nexec "/opt/protos/%s/bin/protos" "$@"\n' "$PROTOS_VERSION" \
         > /usr/local/bin/protos \
     && chmod 0755 /usr/local/bin/protos \
+    && test "$(/usr/local/bin/protos --version)" = "Protos $PROTOS_VERSION" \
+    && test "$(/usr/local/bin/protos -e 'print("devcontainer smoke")')" = "devcontainer smoke" \
     && rm -rf "/tmp/$PROTOS_ASSET" /tmp/protos-extracted /tmp/versions.json \
     && chown -R vscode:vscode "/opt/protos/$PROTOS_VERSION"
 

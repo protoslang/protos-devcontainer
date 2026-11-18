@@ -13,6 +13,9 @@
   "updateRemoteUserUID": false,
   "customizations": {
     "vscode": {
+      "settings": {
+        "protos.runtime.executable": "/usr/local/bin/protos"
+      },
       "extensions": [
         "guillermomolina.protos@0.2.4",
         "anthropic.claude-code"
