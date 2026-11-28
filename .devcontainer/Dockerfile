@@ -1,4 +1,4 @@
-FROM ghcr.io/graalvm/jdk-community:25i3-25.0.4.1-ol10
+FROM ghcr.io/graalvm/jdk-community:25i6-25.0.5.1-ol10@sha256:5016769f3f06c9f19fb96b46cd7cae7a401c9d8661a22dcc4400b84cc3906fcd
 
 RUN microdnf install -y \
         ca-certificates \

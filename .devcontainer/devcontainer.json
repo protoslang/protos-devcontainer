@@ -17,7 +17,7 @@
         "protos.runtime.executable": "/usr/local/bin/protos"
       },
       "extensions": [
-        "guillermomolina.protos@0.2.4",
+        "guillermomolina.protos@0.2.5",
         "anthropic.claude-code"
       ]
     }

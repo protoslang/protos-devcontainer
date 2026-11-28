@@ -19,6 +19,9 @@ an ordinary function binding named `return`. It teaches that control-flow
 requirement; ordinary index searches may use `std:collections/array.findIndex`
 instead.
 
+The three dispatch examples in `control-flow/` are copied unchanged from the
+[Protos 0.4.252 release source](https://github.com/guillermomolina/protos/tree/328ca5a3ecde93ad61ed688ad6fa2790995a1ea7/protos/examples/control-flow).
+
 | Task | Example |
 | --- | --- |
 | Sample wall time and construct an Instant (`--allow-clock`) | `clock/current-time.protos` |
@@ -46,6 +49,9 @@ instead.
 | Return early from an enclosing function inside an Array callback | `closures/non-local-return.protos` |
 | Inherit callable behavior through delegation | `objects/inherited-callability.protos` |
 | Express conditional control flow | `control-flow/conditional.protos` |
+| Classify status codes with contextual match | `control-flow/status-dispatch.protos` |
+| Dispatch Array and Map messages with structural captures | `control-flow/structural-dispatch.protos` |
+| Compare contextual match with ordinary caseOf and reusable action tables | `control-flow/custom-case-selection.protos` |
 | Compute Fibonacci with recursive and iterative variants | `algorithms/fibonacci-recursive.protos` |
 | Compute factorial recursively | `algorithms/factorial-recursive.protos` |
 | Run FizzBuzz over 1 through 100 | `algorithms/fizzbuzz.protos` |
