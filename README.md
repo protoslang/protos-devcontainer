@@ -29,7 +29,7 @@ required to execute it.
 Clone this repository and open it in Visual Studio Code:
 
 ```text
-git clone https://github.com/guillermomolina/protos-devcontainer.git
+git clone https://github.com/protoslang/protos-devcontainer.git
 cd protos-devcontainer
 code .
 ```
@@ -136,8 +136,8 @@ This environment is intended for applications and experiments written in Protos.
 
 The Protos compiler/runtime implementation itself is developed in the main Protos repository:
 
-https://github.com/guillermomolina/protos
+https://github.com/protoslang/protos
 
 The VS Code extension is developed separately:
 
-https://github.com/guillermomolina/protos-vscode-extension
+https://github.com/protoslang/protos-vscode-extension

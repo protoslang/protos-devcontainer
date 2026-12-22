@@ -26,7 +26,7 @@ RUN PROTOS_VERSION="$(jq -r '.protos.version' /tmp/versions.json)" \
     && mkdir -p "/opt/protos/$PROTOS_VERSION" \
     && curl -fL \
         -o "/tmp/$PROTOS_ASSET" \
-        "https://github.com/guillermomolina/protos/releases/download/$PROTOS_RELEASE_TAG/$PROTOS_ASSET" \
+        "https://github.com/protoslang/protos/releases/download/$PROTOS_RELEASE_TAG/$PROTOS_ASSET" \
     && echo "$PROTOS_SHA256  /tmp/$PROTOS_ASSET" | sha256sum -c - \
     && unzip -q "/tmp/$PROTOS_ASSET" -d "/tmp/protos-extracted" \
     && EXTRACTED_ROOT="/tmp/protos-extracted/protos-${PROTOS_VERSION}-native-linux-x86_64" \

@@ -2,7 +2,7 @@
 
 ## Repository purpose
 
-`guillermomolina/protos-devcontainer` owns the ready-to-use development
+`protoslang/protos-devcontainer` owns the ready-to-use development
 environment for running and experimenting with released Protos versions.
 
 This repository is a companion product. It does not own the Protos language,
@@ -12,15 +12,15 @@ architecture.
 ## Cross-repository Protos authority
 
 ```text
-OPERATIONAL_PROTOS_PROJECT_AUTHORITY = guillermomolina/protos
-NORMATIVE_PROTOS_AUTHORITY           = guillermomolina/protos/spec
-DURABLE_PROTOS_PROJECT_RECORDS       = guillermomolina/protos-project-docs:docs/project/**
-DEVCONTAINER_PRODUCT_AUTHORITY       = guillermomolina/protos-devcontainer
+OPERATIONAL_PROTOS_PROJECT_AUTHORITY = protoslang/protos
+NORMATIVE_PROTOS_AUTHORITY           = protoslang/protos/spec
+DURABLE_PROTOS_PROJECT_RECORDS       = protoslang/protos-project-docs:docs/project/**
+DEVCONTAINER_PRODUCT_AUTHORITY       = protoslang/protos-devcontainer
 ```
 
-Formal Protos work items remain coordinated in `guillermomolina/protos`.
+Formal Protos work items remain coordinated in `protoslang/protos`.
 Required durable, non-normative Protos project records belong in
-`guillermomolina/protos-project-docs`.
+`protoslang/protos-project-docs`.
 
 This repository remains authoritative for devcontainer configuration,
 `versions.json`, container bootstrap behavior, curated environment snapshots,
@@ -39,9 +39,9 @@ silently redefine their semantics or compatibility contracts for convenience.
 - Do not maintain an independent Protos grammar or extension implementation.
 - Keep consumed Protos and VS Code extension versions explicit and reproducible.
 - Route Protos language/runtime/specification defects to
-  `guillermomolina/protos`.
+  `protoslang/protos`.
 - Route extension-product defects to
-  `guillermomolina/protos-vscode-extension`.
+  `protoslang/protos-vscode-extension`.
 
 If a formal Protos work item requires a devcontainer change, publish the product
 change here first, then let the durable Protos project record reference the exact

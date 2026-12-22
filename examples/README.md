@@ -20,7 +20,7 @@ requirement; ordinary index searches may use `std:collections/array.findIndex`
 instead.
 
 The three dispatch examples in `control-flow/` are copied unchanged from the
-[Protos 0.4.252 release source](https://github.com/guillermomolina/protos/tree/328ca5a3ecde93ad61ed688ad6fa2790995a1ea7/protos/examples/control-flow).
+[Protos 0.4.252 release source](https://github.com/protoslang/protos/tree/328ca5a3ecde93ad61ed688ad6fa2790995a1ea7/protos/examples/control-flow).
 
 | Task | Example |
 | --- | --- |
