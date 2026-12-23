@@ -36,6 +36,26 @@ code .
 
 Then reopen the folder in the Dev Container.
 
+### Docker or Podman
+
+The Dev Container is configured for rootless Podman. Docker rejects its
+`--userns=keep-id` argument, so the container does not start there. To use
+Docker, change `runArgs` in `.devcontainer/devcontainer.json` before reopening
+the folder in the container:
+
+```jsonc
+// Docker:
+"runArgs": ["--userns=host"],
+// Podman rootless:
+// "runArgs": ["--userns=keep-id:uid=1000,gid=1000"],
+```
+
+On Linux, if your user ID is not `1000` (check with `id -u`), also set
+`"updateRemoteUserUID": true` so that the container user can write to the
+workspace.
+
+### Check the installation
+
 Once the container is ready:
 
 ```sh
