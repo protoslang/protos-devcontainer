@@ -1,9 +1,9 @@
 {
   "protos": {
-    "version": "0.4.252",
-    "releaseTag": "v0.4.252",
-    "asset": "protos-0.4.252-native-linux-x86_64.zip",
-    "sha256": "499b8f1f3304db6e38fdf5f14183f1ddd87e05926ff852a755d36cbe2e81919f"
+    "version": "0.4.317",
+    "releaseTag": "v0.4.317",
+    "asset": "protos-0.4.317-native-linux-x86_64.zip",
+    "sha256": "c84c3086ee701eb3452b4dd3163935c99bafd829939beec06a662b1991736c5b"
   },
   "vscodeExtension": {
     "publisher": "guillermomolina",

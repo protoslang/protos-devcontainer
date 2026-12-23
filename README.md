@@ -8,7 +8,7 @@ This repository is for **using Protos**, not for developing the Protos language 
 
 The development environment provides:
 
-- Protos `0.4.252` from the published self-contained Native Linux x86_64 release
+- Protos `0.4.317` from the published self-contained Native Linux x86_64 release
 - The official Protos VS Code extension `0.2.5`
 - GraalVM Community Edition `25.6.5.1` with JDK `25.0.5.1`, provided by the container base image
 - A ready-to-use VS Code development environment
@@ -19,9 +19,9 @@ runtime or Maven after installation.
 
 The bundled versions are recorded in `versions.json`.
 
-Protos v0.4.252 is an experimental GitHub prerelease. Its Native distribution
+Protos v0.4.317 is an experimental GitHub prerelease. Its Native distribution
 targets Linux x86_64 with glibc 2.39 or newer. The published Native artifact
-was built with GraalVM `25.5.5.0.3`; the container's separate JDK is not
+was built with GraalVM `25.6.5.1`; the container's separate JDK is not
 required to execute it.
 
 ## Getting started
@@ -45,7 +45,7 @@ protos --version
 You should see:
 
 ```text
-Protos 0.4.252
+Protos 0.4.317
 ```
 
 You can then create, edit, and run Protos programs directly inside the container.

@@ -20,7 +20,7 @@ requirement; ordinary index searches may use `std:collections/array.findIndex`
 instead.
 
 The three dispatch examples in `control-flow/` are copied unchanged from the
-[Protos 0.4.252 release source](https://github.com/protoslang/protos/tree/328ca5a3ecde93ad61ed688ad6fa2790995a1ea7/protos/examples/control-flow).
+[Protos 0.4.317 release source](https://github.com/protoslang/protos/tree/3febf9314865d5dc308990b9e91606af9ea8c171/protos/examples/control-flow).
 
 | Task | Example |
 | --- | --- |
@@ -31,6 +31,8 @@ The three dispatch examples in `control-flow/` are copied unchanged from the
 | Check whether a SQL statement is complete with public `std:ffi` (`--foreign-provider-path`) | `ffi/sqlite-complete-public.protos` |
 | Run a parameterized numeric SQLite query with public `std:ffi` (`--foreign-provider-path`) | `ffi/sqlite-numeric-query-public.protos` |
 | Query and filter numeric SQLite records with prepared parameters (`std:sqlite`, `--foreign-provider-path`, see the [SQLite guide](../../docs/guide/library/sqlite.md)) | `ffi/sqlite-prepared-numeric.protos` |
+| Create and reopen a persistent SQLite database (`std:sqlite`) | `ffi/sqlite-durable.protos` |
+| Configure persistent database-wide WAL and `synchronous=FULL` on the writer connection (`std:sqlite`) | `ffi/sqlite-wal.protos` |
 | Read independent SQLite TEXT/BLOB results safely (`std:sqlite`, `--foreign-provider-path`) | `ffi/sqlite-copied-values.protos` |
 | Check the I144 backend's ability to call C: the SQLite version (`--foreign-provider-path`, low-level provider example) | `ffi/sqlite-version.protos` |
 | Query SQLite through the low-level I144 backend example (`--foreign-provider-path`) | `ffi/sqlite-memory-query.protos` |
