@@ -1,0 +1,111 @@
+// THE LICENSED WORK IS PROVIDED UNDER THE TERMS OF THE ADAPTIVE PUBLIC LICENSE
+// ("LICENSE") AS FIRST COMPLETED BY: Guillermo Adrián Molina. ANY USE, PUBLIC
+// DISPLAY, PUBLIC PERFORMANCE, REPRODUCTION OR DISTRIBUTION OF, OR PREPARATION OF
+// DERIVATIVE WORKS BASED ON, THE LICENSED WORK CONSTITUTES RECIPIENT'S ACCEPTANCE
+// OF THIS LICENSE AND ITS TERMS, WHETHER OR NOT SUCH RECIPIENT READS THE TERMS OF
+// THE LICENSE. "LICENSED WORK" AND "RECIPIENT" ARE DEFINED IN THE LICENSE. A COPY
+// OF THE LICENSE IS LOCATED IN THE TEXT FILE ENTITLED "LICENSE.TXT" ACCOMPANYING
+// THE CONTENTS OF THIS FILE. IF A COPY OF THE LICENSE DOES NOT ACCOMPANY THIS
+// FILE, A COPY OF THE LICENSE MAY ALSO BE OBTAINED AT THE FOLLOWING WEB SITE:
+// https://github.com/protoslang/protos
+//
+// Software distributed under the License is distributed on an "AS IS" basis,
+// WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
+// the specific language governing rights and limitations under the License.
+
+// Capability-confined file and tree operations of std:io/files: recursive
+// directory creation, exclusive file writing, streaming copy, tree copying
+// and glob, temporary resources and explicit timestamps. Run it over an empty directory grant:
+//
+//     mkdir -p ./files-demo
+//     protos --allow-filesystem=./files-demo --filesystem-mode=reinforced --allow-entropy protos/examples/filesystem/library-files.protos
+//
+// The explicit reinforced mode is what lets Files.setTimes store descriptor
+// timestamps; under the default portable mode every other step runs unchanged
+// and the timestamp step reports that the update failed.
+//
+// Every operation names the granted `filesystem` capability explicitly and
+// answers a Future; `.value()` waits for it. Paths are lexical subtrees of
+// that one capability: links are never followed and nothing outside the
+// granted directory is reachable, whatever the Path text says.
+// Safe publishBytes additionally needs an explicitly host-assured supported
+// Filesystem and genuine Entropy. The CLI grant above does not assert that
+// access profile, so this runnable example does not attempt publication; the
+// separate --assure-filesystem-ordinary-access-profile launch option and
+// examples/filesystem/safe-publication.protos show that contract.
+
+Files: import("std:io/files")
+Paths: import("std:io/paths")
+ProcessStreams: import("std:io/process_streams")
+
+out: ProcessStreams.stdoutWriter(process)
+say: (text) => { out.writeLine(text).value() }
+
+// Recursive directory creation: existing prefixes are accepted.
+Files.createDirectories(filesystem, Paths.parse("site/pages/blog")).value()
+Files.createDirectories(filesystem, Paths.parse("site/pages")).value()
+
+// Exclusive writing never replaces an existing entry.
+index: Paths.parse("site/pages/index.html")
+Files.writeNewText(filesystem, index, "<h1>Home</h1>", Encoding.UTF8).value()
+// This small known file fits the explicit 4096-octet limit; decode separately.
+loaded: Encoding.UTF8.decode(Files.readBoundedBytes(filesystem, index, 4096).value())
+if(loaded == "<h1>Home</h1>") {
+    say("index.html fits the 4096-octet read limit")
+}
+Files.writeNewText(filesystem, Paths.parse("site/pages/blog/first.html"), "<p>1</p>", Encoding.UTF8).value()
+again: Error.handle(
+    () => { Files.writeNewText(filesystem, index, "replaced?", Encoding.UTF8).value() },
+    (failure) => { "refused: the file already exists" }
+)
+say(again)
+
+// Streaming copy with a byte budget answers the exact byte count.
+copied: Files.copy(filesystem, index, filesystem, Paths.parse("site/home.html"), maxBytes: 4096).value()
+if(copied == 13) {
+    say("copied all 13 bytes of index.html")
+}
+
+// Tree copying plans the whole source before creating the new destination.
+Files.copyTree(filesystem, Paths.parse("site"), filesystem, Paths.parse("backup")).value()
+
+// Metadata describes the entry itself; absence answers null.
+metadata: Files.metadata(filesystem, Paths.parse("backup/pages/index.html")).value()
+say("backup index is a " + metadata.kind)
+if(Files.metadata(filesystem, Paths.parse("nope")).value() === null) {
+    say("a missing entry answers null")
+}
+
+// Glob: `*` and `?` inside one component, `**` across components.
+for(path in Files.glob(filesystem, Paths.parse("backup"), "**/*.html").value()) {
+    say("found " + Paths.format(path))
+}
+
+// Walk visits the root first and may stop early by answering false.
+Files.walk(filesystem, Paths.parse("site"), (path, kind) => {
+    say("walk " + Paths.format(path) + " (" + kind + ")")
+    true
+}).value()
+
+// Explicit Entropy supplies 16 random bytes per name. One exclusive attempt,
+// no private-permission or automatic-deletion guarantee: the caller owns both.
+staging: Files.createTemporaryDirectory(filesystem, Path.relative(), entropy, prefix: "stage-").value()
+temporary: Files.createTemporaryFile(filesystem, staging, entropy, suffix: ".part").value()
+(() => {
+    temporary.file.write(Encoding.UTF8.encode("staged data")).value()
+    // Both times are explicit Integer epoch nanoseconds, never implicit now.
+    // Unsupported precision fails; after commitment timestamps may have changed.
+    Error.handle(
+        () => {
+            Files.setTimes(temporary.file, 1000000000000000000, 1000000001000000000).value()
+            say("timestamps stored exactly")
+        },
+        (failure) => { say("timestamp update failed; timestamps may have changed") }
+    )
+}).ensure(() => { temporary.file.close().value() })
+filesystem.remove(temporary.path).value()
+filesystem.remove(staging).value()
+
+// Remove the copy again, children before their directories.
+Files.removeTree(filesystem, Paths.parse("backup")).value()
+say("backup removed")

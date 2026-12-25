@@ -1,0 +1,105 @@
+// THE LICENSED WORK IS PROVIDED UNDER THE TERMS OF THE ADAPTIVE PUBLIC LICENSE
+// ("LICENSE") AS FIRST COMPLETED BY: Guillermo Adrián Molina. ANY USE, PUBLIC
+// DISPLAY, PUBLIC PERFORMANCE, REPRODUCTION OR DISTRIBUTION OF, OR PREPARATION OF
+// DERIVATIVE WORKS BASED ON, THE LICENSED WORK CONSTITUTES RECIPIENT'S ACCEPTANCE
+// OF THIS LICENSE AND ITS TERMS, WHETHER OR NOT SUCH RECIPIENT READS THE TERMS OF
+// THE LICENSE. "LICENSED WORK" AND "RECIPIENT" ARE DEFINED IN THE LICENSE. A COPY
+// OF THE LICENSE IS LOCATED IN THE TEXT FILE ENTITLED "LICENSE.TXT" ACCOMPANYING
+// THE CONTENTS OF THIS FILE. IF A COPY OF THE LICENSE DOES NOT ACCOMPANY THIS
+// FILE, A COPY OF THE LICENSE MAY ALSO BE OBTAINED AT THE FOLLOWING WEB SITE:
+// https://github.com/protoslang/protos
+//
+// Software distributed under the License is distributed on an "AS IS" basis,
+// WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
+// the specific language governing rights and limitations under the License.
+
+// Interactive std:terminal/screen demonstration. Run it in a real terminal
+// with the host-authorized system libraries:
+//
+//   protos --allow-library ncursesw=libncursesw.so.6 \
+//          --allow-library libc=libc.so.6 protos/examples/terminal/screen.protos
+//
+// Type to see each key, resize the window to recompose, press Escape to exit.
+// Mouse reporting stays disabled: see mouse-events.protos for explicit mouse input.
+// Ordinary frames use the default present(); typing "r" republishes the
+// unchanged pending image with present(forceRedraw: true), which repaints the
+// whole terminal after something else wrote over it.
+// ensure observes close and attempts to restore the Screen-owned terminal state.
+
+Screen: import("std:terminal/screen")
+
+compose: (screen, last) => {
+    size: screen.size()
+    // Coordinates must lie inside the current geometry; text clips on the right.
+    show: (row, column, text, foreground: "default",
+            background: "default", reverse: false) => {
+        if((row >= 0) && (row < size.rows) && (column < size.columns)) {
+            screen.put(row, column, text, foreground, background, reverse)
+        }
+    }
+    screen.clear()
+    show(0, 0, "std:terminal/screen demo", "white", "blue")
+    show(1, 0, "                        ", background: "blue")
+    show(2, 2, "Colors:", "default")
+    column: 10
+    for(color in Array("red", "green", "yellow", "blue", "magenta", "white")) {
+        show(2, column, color, color)
+        column = column + screen.textWidth(color) + 1
+    }
+    // A decomposed combining sequence and wide CJK cells. Each segment is
+    // placed after the measured logical width of the previous one.
+    column = 2
+    for(segment in Array("Combining: e\u{301}", "Wide: \u{4E2D}\u{6587}", "Fullwidth: \u{FF21}\u{FF22}")) {
+        show(4, column, segment, "default")
+        column = column + screen.textWidth(segment) + 2
+    }
+    // Bounded modern Hangul L+V, L+V+T and LV+T forms. A backend without one
+    // exact sequence rejects that segment as a whole; it alone is left out.
+    show(5, 2, "Hangul:", "default")
+    column = 2 + screen.textWidth("Hangul:") + 1
+    for(segment in Array("\u{1100}\u{1161}", "\u{1112}\u{1161}\u{11AB}", "\u{D558}\u{11AB}")) {
+        Error.handle(() => {
+            width: screen.textWidth(segment)
+            show(5, column, segment, "default")
+            column = column + width + 1
+        }, (error) => { null })
+    }
+    // Typed text may not be drawable on its own (a lone combining mark, say).
+    Error.handle(() => show(6, 2, "Last event: " + last, "yellow"),
+        (error) => show(6, 2, "Last event: (not drawable)", "yellow"))
+    show(size.rows - 1, 0, "Escape exits; r redraws; resize recomposes", "green", reverse: true)
+    // Default presentation publishes the pending image; how much physical
+    // output that takes is up to the backend.
+    screen.present()
+}
+
+describe: (event) => {
+    answer: "resize"
+    if(event.kind == "text") { answer = "text " + event.text }
+    if(event.kind == "key") { answer = "key " + event.key }
+    answer
+}
+
+screen: Screen.openControlling()
+(() => {
+    last: "none"
+    running: true
+    compose(screen, last)
+    while(running) {
+        event: screen.nextEvent(500)
+        if(event !== null) {
+            redraw: (event.kind == "text") && (event.text == "r")
+            if((event.kind == "key") && (event.key == "escape")) {
+                running = false
+            } else {
+                if(redraw) {
+                    // The pending image is unchanged; force its complete republication.
+                    screen.present(forceRedraw: true)
+                } else {
+                    last = describe(event)
+                    compose(screen, last)
+                }
+            }
+        }
+    }
+}).ensure(() => screen.close().value())

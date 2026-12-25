@@ -1,0 +1,89 @@
+// THE LICENSED WORK IS PROVIDED UNDER THE TERMS OF THE ADAPTIVE PUBLIC LICENSE
+// ("LICENSE") AS FIRST COMPLETED BY: Guillermo Adrián Molina. ANY USE, PUBLIC
+// DISPLAY, PUBLIC PERFORMANCE, REPRODUCTION OR DISTRIBUTION OF, OR PREPARATION OF
+// DERIVATIVE WORKS BASED ON, THE LICENSED WORK CONSTITUTES RECIPIENT'S ACCEPTANCE
+// OF THIS LICENSE AND ITS TERMS, WHETHER OR NOT SUCH RECIPIENT READS THE TERMS OF
+// THE LICENSE. "LICENSED WORK" AND "RECIPIENT" ARE DEFINED IN THE LICENSE. A COPY
+// OF THE LICENSE IS LOCATED IN THE TEXT FILE ENTITLED "LICENSE.TXT" ACCOMPANYING
+// THE CONTENTS OF THIS FILE. IF A COPY OF THE LICENSE DOES NOT ACCOMPANY THIS
+// FILE, A COPY OF THE LICENSE MAY ALSO BE OBTAINED AT THE FOLLOWING WEB SITE:
+// https://github.com/protoslang/protos
+//
+// Software distributed under the License is distributed on an "AS IS" basis,
+// WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
+// the specific language governing rights and limitations under the License.
+
+// Borrowed regional composition. The application owns the Screen and loop.
+// Run in a real terminal with ncursesw/libc grants (and the JVM FFM provider).
+// Each frame draws the modern panel when its measured minimum fits and its
+// draw answers true; otherwise it tries a one-line plain presentation of the
+// same ProgressBar. Below that fallback's minimum width nothing is drawn.
+// measure() writes nothing; only a successful draw followed by the single
+// present makes a presentation the one that receives events.
+// The modern panel uses extended colors; the Screen declares their pairs,
+// composed with this example's own explicit progress style.
+Screen: import("std:terminal/screen")
+UI: import("std:ui")
+Terminal: import("std:ui/terminal")
+Label: UI.Label
+Button: UI.Button
+ProgressBar: UI.ProgressBar
+Panel: UI.Panel
+Row: UI.Row
+Column: UI.Column
+
+progress: ProgressBar(0, 4)
+status: Label("Tab selects; Enter/Space advances; Escape exits")
+finished: false
+advance: Button("Advance", () => {
+    if(progress.value() < progress.maximum()) { progress.setValue(progress.value() + 1) }
+    null
+})
+leave: Button("Close", () => { finished = true })
+content: Panel("Borrowed progress", Column(Array(status, progress, Row(Array(advance, leave)))))
+screen: Screen.openControlling(colorPairs: Array(...Terminal.colorPairs(),
+    Array("color114", "default")))
+(() => {
+    presentation: Terminal.presentationOn(screen, content, extendedColors: true)
+    fallback: Terminal.presentationOn(screen, progress, appearance: "plain")
+    presentation.setStyle(progress, foreground: "color114")
+    // The presentation actually shown by the last published frame, or null.
+    published: null
+    fits: (candidate, size) => {
+        extent: candidate.measure()
+        (extent.minimumWidth <= size.columns) && (extent.minimumHeight <= size.rows)
+    }
+    redraw: () => {
+        published = null
+        size: screen.size()
+        screen.clear()
+        candidate: null
+        if(fits(presentation, size)) {
+            if(presentation.draw(0, 0, size.rows, size.columns)) { candidate = presentation }
+        }
+        if(candidate === null) {
+            if(fits(fallback, size)) {
+                if(fallback.draw(0, 0, 1, size.columns)) { candidate = fallback }
+            }
+        }
+        // Below the fallback's minimum width nothing fits: the frame is empty.
+        screen.present()
+        // Only a published composition receives events.
+        published = candidate
+    }
+    redraw()
+    while(!finished) {
+        event: screen.nextEvent(500)
+        if(event !== null) {
+            if((event.kind == "key") && (event.key == "escape")) {
+                finished = true
+            } else {
+                if(event.kind == "resize") { published = null }
+                if(published !== null) { published.handle(event) }
+                // Enablement is updated after handle releases the shared guard.
+                presentation.setEnabled(advance, progress.value() < progress.maximum())
+                redraw()
+            }
+        }
+    }
+}).ensure(() => screen.close().value())
